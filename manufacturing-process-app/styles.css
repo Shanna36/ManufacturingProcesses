@@ -28,9 +28,10 @@ button { cursor: pointer; }
 .hero-copy { position: relative; z-index: 1; max-width: 920px; color: #cfcfcf; }
 .hero-copy p { margin: 0 0 12px; }
 .hero-copy ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 28px; padding-left: 20px; margin: 10px 0 0; }
-.hero-question { position: relative; z-index: 1; display: flex; align-items: center; gap: 15px; max-width: 900px; margin-top: 24px; padding: 14px 18px; background: #3a3a3a; border: 1px solid #ffffff12; border-radius: 9px; }
-.hero-question p { margin: 0; color: #f2f2f2; }
-.hero-question strong { color: var(--red-bright); }
+.hero-question { position: relative; z-index: 1; display: flex; align-items: center; gap: 15px; max-width: 1040px; margin-top: 24px; padding: 16px 20px; background: #3a3a3a; border: 1px solid #ffffff12; border-radius: 9px; }
+.hero-question-copy { min-width: 0; }
+.hero-question p { max-width: 880px; margin: 4px 0 0; color: #f2f2f2; font-size: clamp(1rem, 1.8vw, 1.2rem); line-height: 1.45; text-wrap: balance; }
+.hero-question strong { display: block; color: var(--red-bright); }
 .question-mark { flex: 0 0 34px; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--amic-red); color: white; font-weight: 800; font-size: 1.2rem; }
 .process-index { padding: clamp(30px, 5vw, 54px) 0 10px; }
 .index-heading { display: flex; justify-content: space-between; gap: 24px; align-items: end; margin-bottom: 20px; }
@@ -93,12 +94,18 @@ button { cursor: pointer; }
 .section-body p { margin: 9px 0; }
 .section-body ul, .section-body ol { padding-left: 23px; }
 .section-body li { margin: 5px 0; }
-.data-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
-.data-card { min-width: 0; padding: 15px; border-radius: 8px; background: #3b3b3b; border-top: 3px solid var(--amic-red); }
-.data-card h4 { margin: 0 0 10px; color: #ff646c; font-size: 1rem; }
-.data-card p { margin: 8px 0 0; }
-.data-card .label { display: block; margin-bottom: 2px; color: #fff; font-size: .8rem; font-weight: 800; }
-.data-card p + p { padding-top: 8px; border-top: 1px solid #ffffff16; }
+.table-scroll { max-width: 100%; margin: 14px 0; overflow-x: auto; border: 1px solid #555; border-radius: 8px; background: #383838; scrollbar-color: #777 #292929; }
+.content-table { width: 100%; min-width: 720px; border-collapse: collapse; table-layout: fixed; font-size: .92rem; }
+.content-table th, .content-table td { padding: 12px 14px; border: 1px solid #555; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.content-table thead th { color: #fff; background: #242424; font-size: .82rem; font-weight: 800; }
+.content-table tbody th { color: #ff646c; font-weight: 700; }
+.content-table tbody tr:nth-child(even) { background: #303030; }
+.content-table tbody tr:hover { background: #414141; }
+.content-table--3 th:first-child { width: 23%; }
+.content-table--3 th:nth-child(2), .content-table--3 td:nth-child(2) { width: 37%; }
+.content-table--4 th:first-child { width: 20%; }
+.content-table--4 th:nth-child(2), .content-table--4 td:nth-child(2) { width: 30%; }
+.content-table--4 th:nth-child(3), .content-table--4 td:nth-child(3) { width: 25%; }
 .example-box, .key-note { margin: 12px 0 0; padding: 14px 16px; border-radius: 8px; }
 .example-box { background: #3b3b3b; border-left: 4px solid #999; }
 .example-box strong { color: #ff686f; }
@@ -141,11 +148,13 @@ button { cursor: pointer; }
   .detail-content { margin-top: 12px; }
   .detail-overview { padding-top: 12px; }
   .detail-banner { height: 210px; padding: 10px 13px 14px; }
-  .method-grid, .data-grid, .tips-list { grid-template-columns: 1fr; }
+  .method-grid, .tips-list { grid-template-columns: 1fr; }
   .detail-sections { padding-left: 13px; padding-right: 13px; }
   .detail-heading { padding-left: 16px; padding-right: 16px; }
   .content-section > summary { padding: 13px; }
   .section-body { padding: 0 13px 14px; }
+  .content-table { min-width: 660px; font-size: .86rem; }
+  .content-table th, .content-table td { padding: 10px; }
   .process-pagination { padding-top: 13px; }
   .page-nav { padding: 9px; max-width: 50%; font-size: .82rem; }
 }

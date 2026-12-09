@@ -36,7 +36,7 @@
   }
   function renderMarkdown(source) {
     const lines = decode(source).replace(/\r/g, '').split('\n');
-    let html = '', paragraph = [], listType = null, listItems = [], methodCards = [];
+    let html = '', paragraph = [], listType = null, listItems = [], methodCards = [], tableHeaders = null, tableRows = [];
     const flushParagraph = () => {
       if (paragraph.length) { html += '<p>' + paragraph.map(inline).join(' ') + '</p>'; paragraph = []; }
     };
@@ -46,13 +46,49 @@
     };
     const flushMethods = () => {
       if (!methodCards.length) return;
-      html += '<div class="method-grid">' + methodCards.map(f => '<article class="method-card"><strong>' + inline(f[0]) + '</strong><p>' + inline(f.slice(1).join(' · ')) + '</p></article>').join('') + '</div>';
+      html += '<div class="method-grid">' + methodCards.map(f => '<article class="method-card"><strong>' + inline(f[0]) + '</strong>' + f.slice(1).filter(Boolean).map(x => '<p>' + inline(x) + '</p>').join('') + '</article>').join('') + '</div>';
       methodCards = [];
+    };
+    const flushTable = () => {
+      if (!tableHeaders) return;
+      if (tableRows.length) {
+        html += '<div class="table-scroll" role="region" tabindex="0" aria-label="' + escapeHtml(tableHeaders.join(', ')) + '"><table class="content-table content-table--' + tableHeaders.length + '"><thead><tr>' + tableHeaders.map(h => '<th scope="col">' + inline(h) + '</th>').join('') + '</tr></thead><tbody>' + tableRows.map(row => '<tr>' + row.map((cell, i) => i === 0 ? '<th scope="row">' + inline(cell) + '</th>' : '<td>' + inline(cell) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+      }
+      tableHeaders = null; tableRows = [];
+    };
+    const splitTableCells = line => {
+      const clean = decode(line).replace(/^\s*[-*]\s+/, '').replace(/^\s*\d+\.\s+/, '').trim();
+      const cells = clean.split(/\s{2,}/).map(s => s.trim()).filter(Boolean);
+      if (!tableHeaders || cells.length <= tableHeaders.length) return cells;
+      const grouped = Array(tableHeaders.length).fill('');
+      cells.forEach((cell, i) => {
+        const target = i < tableHeaders.length ? i : 1 + ((i - tableHeaders.length) % (tableHeaders.length - 1));
+        grouped[target] = (grouped[target] + ' ' + cell).trim();
+      });
+      return grouped;
     };
     for (const raw of lines) {
       const line = raw.trim();
-      if (!line) { flushParagraph(); flushList(); flushMethods(); continue; }
+      if (!line) {
+        if (tableHeaders) { if (tableRows.length) flushTable(); continue; }
+        flushParagraph(); flushList(); flushMethods(); continue;
+      }
       if (/^\*\*\s*\\?\*?Pictures/i.test(line) || /Insert some industry tricks/i.test(line)) continue;
+      if (!tableHeaders && /^\*\*/.test(line)) {
+        const headerText = decode(line.replace(/^\*\*|\*\*$/g, '')).replace(/\u00a0/g, ' ').trim();
+        const possibleHeaders = headerText.split(/\s{2,}/).map(s => s.trim()).filter(Boolean);
+        if (possibleHeaders.length >= 3 && /^(process|method|requirement|design consideration|cost driver)$/i.test(possibleHeaders[0])) {
+          flushParagraph(); flushList(); flushMethods(); tableHeaders = possibleHeaders; tableRows = []; continue;
+        }
+      }
+      if (tableHeaders) {
+        const cells = splitTableCells(line);
+        if (cells.length) {
+          while (cells.length < tableHeaders.length) cells.push('');
+          tableRows.push(cells.slice(0, tableHeaders.length));
+        }
+        continue;
+      }
       let m = line.match(/^([-*])\s+(.+)/);
       if (m) {
         flushParagraph(); flushMethods();
@@ -69,7 +105,7 @@
       }
       flushList(); flushMethods(); paragraph.push(line);
     }
-    flushParagraph(); flushList(); flushMethods();
+    flushParagraph(); flushList(); flushMethods(); flushTable();
     return html;
   }
   function imageMarkup(process, cssClass) {
@@ -86,14 +122,10 @@
   }
   function renderRows(rows, kind) {
     if (!rows || !rows.length) return '<p>Details will be added here.</p>';
-    return '<div class="data-grid">' + rows.map(row => {
-      const label = row[0] || '';
-      const mid = row[1] || '';
-      const end = row[2] || '';
-      const middleLabel = kind === 'dfm' ? 'Why it matters' : 'Impact on cost';
-      const finalLabel = kind === 'dfm' ? 'DfM recommendation' : 'Cost-reduction approach';
-      return '<article class="data-card"><h4>' + inline(label) + '</h4><p><span class="label">' + middleLabel + '</span>' + inline(mid) + '</p><p><span class="label">' + finalLabel + '</span>' + inline(end) + '</p></article>';
-    }).join('') + '</div>';
+    const headers = kind === 'dfm'
+      ? ['Design consideration', 'Why it matters', 'DfM recommendation']
+      : ['Cost driver', 'Impact on cost', 'Cost-reduction approach'];
+    return '<div class="table-scroll" role="region" tabindex="0" aria-label="' + headers.join(', ') + '"><table class="content-table content-table--3"><thead><tr>' + headers.map(h => '<th scope="col">' + h + '</th>').join('') + '</tr></thead><tbody>' + rows.map(row => '<tr><th scope="row">' + inline(row[0] || '') + '</th><td>' + inline(row[1] || '') + '</td><td>' + inline(row[2] || '') + '</td></tr>').join('') + '</tbody></table></div>';
   }
   function renderReferences(refs) {
     return '<ul class="references">' + refs.map(r => '<li><a href="' + escapeHtml(r.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(r.title) + ' ↗</a></li>').join('') + '</ul>';
@@ -146,7 +178,11 @@
 
   // The first source block includes this shared process-selection introduction.
   const sharedIntro = data[0] && data[0].intro ? data[0].intro : '';
-  intro.innerHTML = renderMarkdown(sharedIntro.replace(/^\*\*Choosing the Correct Manufacturing Process:\*\*/,'').trim());
+  const introWithoutQuestion = sharedIntro
+    .replace(/^\*\*Choosing the Correct Manufacturing Process:\*\*/,'')
+    .replace(/\n\s*A useful DfM question to ask[\s\S]*$/i, '')
+    .trim();
+  intro.innerHTML = renderMarkdown(introWithoutQuestion);
   buildCards();
   query.addEventListener('input', e => buildCards(e.target.value));
   document.getElementById('back-home').addEventListener('click', closeDetail);
