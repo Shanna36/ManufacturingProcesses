@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#292929">
+  <title>Manufacturing Processes | AMIC</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main id="app" class="app-shell">
+    <section id="home-view" class="home-view" aria-labelledby="page-title">
+      <header class="hero">
+        <div class="hero-topline"><span class="accent-mark" aria-hidden="true"></span><span>Design for Manufacture</span></div>
+        <h1 id="page-title">Manufacturing processes</h1>
+        <p class="hero-lead">Explore how products are made, what each process makes possible, and which design choices affect quality, cost and production.</p>
+        <div id="process-intro" class="hero-copy"></div>
+        <div class="hero-question"><span class="question-mark" aria-hidden="true">?</span><p><strong>A useful DfM question</strong><br>What process can make this component reliably, at the required quality and volume, for an acceptable total cost?</p></div>
+      </header>
+
+      <section class="process-index" aria-labelledby="process-index-title">
+        <div class="index-heading">
+          <div>
+            <p class="eyebrow">Choose a process</p>
+            <h2 id="process-index-title">Explore the nine process families</h2>
+          </div>
+          <label class="search-box">
+            <span class="sr-only">Search manufacturing processes</span>
+            <span aria-hidden="true" class="search-icon">⌕</span>
+            <input id="process-search" type="search" placeholder="Search processes…" autocomplete="off">
+          </label>
+        </div>
+        <div id="process-grid" class="process-grid" aria-live="polite"></div>
+        <p id="no-results" class="no-results" hidden>No processes match that search. Try a different word.</p>
+      </section>
+      <footer class="site-footer"><span class="footer-rule"></span><span>Design for Manufacture</span><span class="footer-dot" aria-hidden="true">•</span><span>AMIC</span></footer>
+    </section>
+
+    <section id="detail-view" class="detail-view" aria-live="polite" hidden>
+      <div class="detail-toolbar">
+        <button id="back-home" class="back-button" type="button"><span aria-hidden="true">←</span> All processes</button>
+        <div id="breadcrumb" class="breadcrumb">Manufacturing processes</div>
+        <button id="close-detail" class="close-button" type="button" aria-label="Close process details">Close <span aria-hidden="true">×</span></button>
+      </div>
+      <article id="detail-content" class="detail-content"></article>
+      <nav class="process-pagination" aria-label="Browse processes">
+        <button id="previous-process" class="page-nav" type="button"><span aria-hidden="true">←</span><span><small>Previous process</small><strong></strong></span></button>
+        <button id="next-process" class="page-nav page-nav-next" type="button"><span><small>Next process</small><strong></strong></span><span aria-hidden="true">→</span></button>
+      </nav>
+      <footer class="site-footer"><span class="footer-rule"></span><span>Design for Manufacture</span><span class="footer-dot" aria-hidden="true">•</span><span>AMIC</span></footer>
+    </section>
+  </main>
+  <script src="./processes.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

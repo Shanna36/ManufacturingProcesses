@@ -1,0 +1,1 @@
+Add the nine process images to this folder. Use the filenames listed in the project README. The app uses the same image on the process card and its detail page; absent images are replaced with a themed placeholder.
